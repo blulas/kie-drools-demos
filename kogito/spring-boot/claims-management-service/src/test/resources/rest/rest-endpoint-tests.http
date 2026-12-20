@@ -1,0 +1,79 @@
+################################################
+# REST Endpoint Tests: Claims Management Service
+# Kogito generates these endpoints from the ClaimsUnit rule unit and its AdjudicatedClaims query.
+################################################
+
+@host = http://localhost:8080
+@contentType = application/json
+
+################################################
+# Health
+################################################
+
+GET {{host}}/actuator/health HTTP/1.1
+
+################################################
+# Adjudicate an auto claim (approved at 80 percent less the deductible)
+################################################
+
+POST {{host}}/adjudicated-claims HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claims": [
+    {
+      "claimId": "C-1",
+      "claimType": "AUTO",
+      "amountClaimed": 5000,
+      "reportingDelayDays": 3,
+      "priorClaims": 0,
+      "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+    }
+  ]
+}
+
+################################################
+# Adjudicate a claim on an inactive policy (denied)
+################################################
+
+POST {{host}}/adjudicated-claims HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claims": [
+    {
+      "claimId": "C-2",
+      "claimType": "AUTO",
+      "amountClaimed": 5000,
+      "reportingDelayDays": 3,
+      "priorClaims": 0,
+      "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": false, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+    }
+  ]
+}
+
+################################################
+# Adjudicate a repeat claimant (referred to manual review) and return only the first result
+################################################
+
+POST {{host}}/adjudicated-claims/first HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claims": [
+    {
+      "claimId": "C-3",
+      "claimType": "HOME",
+      "amountClaimed": 8000,
+      "reportingDelayDays": 5,
+      "priorClaims": 3,
+      "policy": { "policyNumber": "P-2", "tier": "PREMIUM", "active": true, "policyAgeDays": 900, "coverageLimit": 200000, "deductible": 1000 }
+    }
+  ]
+}
+
+################################################
+# OpenAPI document (Swagger UI is at /swagger-ui.html)
+################################################
+
+GET {{host}}/v3/api-docs HTTP/1.1

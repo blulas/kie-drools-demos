@@ -1,0 +1,47 @@
+################################################
+# REST endpoint tests: Banking Deposit (Kogito on Quarkus)
+# Start the service with `mvn quarkus:dev` (dev port 8081)
+################################################
+
+@host = http://localhost:8081
+@contentType = application/json
+
+### One deposit: a wire transfer over the availability limit (part available, part held for one day)
+POST {{host}}/processed-deposits
+Content-Type: {{contentType}}
+
+{
+  "deposits": [
+    { "id": "d1", "type": "WireTransfer", "amount": 650, "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 } }
+  ]
+}
+
+### Several deposits of different types in one call
+POST {{host}}/processed-deposits
+Content-Type: {{contentType}}
+
+{
+  "deposits": [
+    { "id": "d1", "type": "PersonalCheck", "amount": 650, "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 } },
+    { "id": "d2", "type": "PayrollCheck", "amount": 1750, "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 } },
+    { "id": "d3", "type": "Cash", "amount": 20, "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 } }
+  ]
+}
+
+### Only the first result
+POST {{host}}/processed-deposits/first
+Content-Type: {{contentType}}
+
+{
+  "deposits": [
+    { "id": "d1", "type": "OfficialCheck", "amount": 900, "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 } }
+  ]
+}
+
+### OpenAPI document
+GET {{host}}/docs/openapi.json

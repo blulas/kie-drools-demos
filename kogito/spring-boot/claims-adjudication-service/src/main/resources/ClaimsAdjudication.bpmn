@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"  xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:drools="http://www.jboss.org/drools" id="_claims_adjudication_defs" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd"
+  expressionLanguage="http://www.mvel.org/2.0" typeLanguage="http://www.java.com/javaTypes" targetNamespace="http://www.omg.org/bpmn20">
+  <bpmn2:itemDefinition id="_claimItem" structureRef="com.rulesninja.rules.demos.model.Claim"/>
+  <bpmn2:itemDefinition id="_decimalItem" structureRef="java.math.BigDecimal"/>
+  <bpmn2:itemDefinition id="_stringItem" structureRef="String"/>
+  <bpmn2:itemDefinition id="_dmnTextItem" structureRef="java.lang.String"/>
+  <bpmn2:process id="claims_adjudication" drools:packageName="com.rulesninja.rules.demos.claims.adjudication" drools:version="1.0" drools:adHoc="false" name="Claims Adjudication" isExecutable="true" processType="Public">
+    <bpmn2:extensionElements>
+      <drools:import name="com.rulesninja.rules.demos.model.ClaimStatus"/>
+    </bpmn2:extensionElements>
+    <bpmn2:property id="claim" itemSubjectRef="_claimItem" name="claim"/>
+    <bpmn2:property id="coveragePercentage" itemSubjectRef="_decimalItem" name="coveragePercentage"/>
+    <bpmn2:property id="fraudRisk" itemSubjectRef="_stringItem" name="fraudRisk"/>
+
+    <bpmn2:startEvent id="start" name="Claim Received"><bpmn2:outgoing>f1</bpmn2:outgoing></bpmn2:startEvent>
+
+    <bpmn2:businessRuleTask id="coverage" name="Determine Coverage and Fraud Risk" implementation="http://www.jboss.org/drools/dmn">
+      <bpmn2:extensionElements><drools:metaData name="elementname"><drools:metaValue><![CDATA[Determine Coverage and Fraud Risk]]></drools:metaValue></drools:metaData></bpmn2:extensionElements>
+      <bpmn2:incoming>f1</bpmn2:incoming><bpmn2:outgoing>f2</bpmn2:outgoing>
+      <bpmn2:ioSpecification id="coverage_io">
+        <bpmn2:dataInput id="coverage_ns" drools:dtype="java.lang.String" itemSubjectRef="_dmnTextItem" name="namespace"/>
+        <bpmn2:dataInput id="coverage_model" drools:dtype="java.lang.String" itemSubjectRef="_dmnTextItem" name="model"/>
+        <bpmn2:dataInput id="coverage_claim" drools:dtype="com.rulesninja.rules.demos.model.Claim" itemSubjectRef="_claimItem" name="Claim"/>
+        <bpmn2:dataOutput id="coverage_pct" drools:dtype="java.math.BigDecimal" itemSubjectRef="_decimalItem" name="Coverage Percentage"/>
+        <bpmn2:dataOutput id="coverage_fraud" drools:dtype="String" itemSubjectRef="_stringItem" name="Fraud Risk"/>
+        <bpmn2:inputSet id="coverage_is"><bpmn2:dataInputRefs>coverage_ns</bpmn2:dataInputRefs><bpmn2:dataInputRefs>coverage_model</bpmn2:dataInputRefs><bpmn2:dataInputRefs>coverage_claim</bpmn2:dataInputRefs></bpmn2:inputSet>
+        <bpmn2:outputSet id="coverage_os"><bpmn2:dataOutputRefs>coverage_pct</bpmn2:dataOutputRefs><bpmn2:dataOutputRefs>coverage_fraud</bpmn2:dataOutputRefs></bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation id="coverage_a1"><bpmn2:targetRef>coverage_ns</bpmn2:targetRef><bpmn2:assignment id="coverage_a1x"><bpmn2:from xsi:type="bpmn2:tFormalExpression">https://rulesninja.com/rules/dmn/claim-coverage</bpmn2:from><bpmn2:to xsi:type="bpmn2:tFormalExpression">coverage_ns</bpmn2:to></bpmn2:assignment></bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation id="coverage_a2"><bpmn2:targetRef>coverage_model</bpmn2:targetRef><bpmn2:assignment id="coverage_a2x"><bpmn2:from xsi:type="bpmn2:tFormalExpression">Claim Coverage</bpmn2:from><bpmn2:to xsi:type="bpmn2:tFormalExpression">coverage_model</bpmn2:to></bpmn2:assignment></bpmn2:dataInputAssociation>
+      <bpmn2:dataInputAssociation id="coverage_a3"><bpmn2:sourceRef>claim</bpmn2:sourceRef><bpmn2:targetRef>coverage_claim</bpmn2:targetRef></bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation id="coverage_o1"><bpmn2:sourceRef>coverage_pct</bpmn2:sourceRef><bpmn2:targetRef>coveragePercentage</bpmn2:targetRef></bpmn2:dataOutputAssociation>
+      <bpmn2:dataOutputAssociation id="coverage_o2"><bpmn2:sourceRef>coverage_fraud</bpmn2:sourceRef><bpmn2:targetRef>fraudRisk</bpmn2:targetRef></bpmn2:dataOutputAssociation>
+    </bpmn2:businessRuleTask>
+
+    <bpmn2:scriptTask id="apply" name="Apply Decision Results" scriptFormat="http://www.java.com/java">
+      <bpmn2:extensionElements><drools:metaData name="elementname"><drools:metaValue><![CDATA[Apply Decision Results]]></drools:metaValue></drools:metaData></bpmn2:extensionElements>
+      <bpmn2:incoming>f2</bpmn2:incoming><bpmn2:outgoing>f3</bpmn2:outgoing>
+      <bpmn2:script><![CDATA[claim.setCoveragePercentage(coveragePercentage.doubleValue());
+claim.setFraudRisk(fraudRisk);]]></bpmn2:script>
+    </bpmn2:scriptTask>
+
+    <bpmn2:businessRuleTask id="eligibility" drools:ruleFlowGroup="com.rulesninja.rules.demos.claims.adjudication.ClaimsEligibilityUnit" name="Check Eligibility" implementation="http://www.jboss.org/drools/rule-unit">
+      <bpmn2:extensionElements><drools:metaData name="elementname"><drools:metaValue><![CDATA[Check Eligibility]]></drools:metaValue></drools:metaData></bpmn2:extensionElements>
+      <bpmn2:incoming>f3</bpmn2:incoming><bpmn2:outgoing>f4</bpmn2:outgoing>
+      <bpmn2:ioSpecification id="eligibility_io">
+        <bpmn2:dataInput id="eligibility_in" drools:dtype="com.rulesninja.rules.demos.model.Claim" itemSubjectRef="_claimItem" name="claims"/>
+        <bpmn2:dataOutput id="eligibility_out" drools:dtype="com.rulesninja.rules.demos.model.Claim" itemSubjectRef="_claimItem" name="claims"/>
+        <bpmn2:inputSet id="eligibility_is"><bpmn2:dataInputRefs>eligibility_in</bpmn2:dataInputRefs></bpmn2:inputSet>
+        <bpmn2:outputSet id="eligibility_os"><bpmn2:dataOutputRefs>eligibility_out</bpmn2:dataOutputRefs></bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation id="eligibility_dia"><bpmn2:sourceRef>claim</bpmn2:sourceRef><bpmn2:targetRef>eligibility_in</bpmn2:targetRef></bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation id="eligibility_doa"><bpmn2:sourceRef>eligibility_out</bpmn2:sourceRef><bpmn2:targetRef>claim</bpmn2:targetRef></bpmn2:dataOutputAssociation>
+    </bpmn2:businessRuleTask>
+
+    <bpmn2:exclusiveGateway id="denied" name="Denied?" gatewayDirection="Diverging" default="f6">
+      <bpmn2:incoming>f4</bpmn2:incoming><bpmn2:outgoing>f5</bpmn2:outgoing><bpmn2:outgoing>f6</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+
+    <bpmn2:businessRuleTask id="settlement" drools:ruleFlowGroup="com.rulesninja.rules.demos.claims.adjudication.ClaimsSettlementUnit" name="Settle Claim" implementation="http://www.jboss.org/drools/rule-unit">
+      <bpmn2:extensionElements><drools:metaData name="elementname"><drools:metaValue><![CDATA[Settle Claim]]></drools:metaValue></drools:metaData></bpmn2:extensionElements>
+      <bpmn2:incoming>f6</bpmn2:incoming><bpmn2:outgoing>f7</bpmn2:outgoing>
+      <bpmn2:ioSpecification id="settlement_io">
+        <bpmn2:dataInput id="settlement_in" drools:dtype="com.rulesninja.rules.demos.model.Claim" itemSubjectRef="_claimItem" name="claims"/>
+        <bpmn2:dataOutput id="settlement_out" drools:dtype="com.rulesninja.rules.demos.model.Claim" itemSubjectRef="_claimItem" name="claims"/>
+        <bpmn2:inputSet id="settlement_is"><bpmn2:dataInputRefs>settlement_in</bpmn2:dataInputRefs></bpmn2:inputSet>
+        <bpmn2:outputSet id="settlement_os"><bpmn2:dataOutputRefs>settlement_out</bpmn2:dataOutputRefs></bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation id="settlement_dia"><bpmn2:sourceRef>claim</bpmn2:sourceRef><bpmn2:targetRef>settlement_in</bpmn2:targetRef></bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation id="settlement_doa"><bpmn2:sourceRef>settlement_out</bpmn2:sourceRef><bpmn2:targetRef>claim</bpmn2:targetRef></bpmn2:dataOutputAssociation>
+    </bpmn2:businessRuleTask>
+
+    <bpmn2:endEvent id="end_denied" name="Claim Denied"><bpmn2:incoming>f5</bpmn2:incoming></bpmn2:endEvent>
+    <bpmn2:endEvent id="end_settled" name="Claim Settled"><bpmn2:incoming>f7</bpmn2:incoming></bpmn2:endEvent>
+
+    <bpmn2:sequenceFlow id="f1" sourceRef="start" targetRef="coverage"/>
+    <bpmn2:sequenceFlow id="f2" sourceRef="coverage" targetRef="apply"/>
+    <bpmn2:sequenceFlow id="f3" sourceRef="apply" targetRef="eligibility"/>
+    <bpmn2:sequenceFlow id="f4" sourceRef="eligibility" targetRef="denied"/>
+    <bpmn2:sequenceFlow id="f5" sourceRef="denied" targetRef="end_denied"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="http://www.java.com/java"><![CDATA[return claim.getStatus() == ClaimStatus.DENIED;]]></bpmn2:conditionExpression></bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="f6" sourceRef="denied" targetRef="settlement"/>
+    <bpmn2:sequenceFlow id="f7" sourceRef="settlement" targetRef="end_settled"/>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram id="diagram_claims_adjudication">
+    <bpmndi:BPMNPlane id="plane_claims_adjudication" bpmnElement="claims_adjudication">
+      <bpmndi:BPMNShape id="shape_start" bpmnElement="start"><dc:Bounds x="62" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_coverage" bpmnElement="coverage"><dc:Bounds x="215" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_apply" bpmnElement="apply"><dc:Bounds x="405" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_eligibility" bpmnElement="eligibility"><dc:Bounds x="595" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_denied" bpmnElement="denied" isMarkerVisible="true"><dc:Bounds x="815" y="95" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_settlement" bpmnElement="settlement"><dc:Bounds x="975" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_end_denied" bpmnElement="end_denied"><dc:Bounds x="1012" y="212" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_end_settled" bpmnElement="end_settled"><dc:Bounds x="1202" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_f1" bpmnElement="f1"><di:waypoint x="98" y="120"/><di:waypoint x="215" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f2" bpmnElement="f2"><di:waypoint x="325" y="120"/><di:waypoint x="405" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f3" bpmnElement="f3"><di:waypoint x="515" y="120"/><di:waypoint x="595" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f4" bpmnElement="f4"><di:waypoint x="705" y="120"/><di:waypoint x="815" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f5" bpmnElement="f5"><di:waypoint x="865" y="120"/><di:waypoint x="938" y="120"/><di:waypoint x="938" y="230"/><di:waypoint x="1012" y="230"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f6" bpmnElement="f6"><di:waypoint x="865" y="120"/><di:waypoint x="975" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f7" bpmnElement="f7"><di:waypoint x="1085" y="120"/><di:waypoint x="1202" y="120"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

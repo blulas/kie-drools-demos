@@ -1,0 +1,37 @@
+################################################
+# REST endpoint tests: Traffic Violation (Kogito on Quarkus)
+# Start the service with `mvn quarkus:dev` (dev port 8082)
+################################################
+
+@host = http://localhost:8082
+@contentType = application/json
+
+### Speeding 75 over the limit, driver already on 15 points: fine 1000 / 7 points, licence suspended
+POST {{host}}/Traffic%20Violation
+Content-Type: {{contentType}}
+
+{
+  "Violation": { "code": "V-1", "Date": "2022-03-10", "type": "speed", "speedLimit": 45, "actualSpeed": 120 },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 15 }
+}
+
+### Parking violation
+POST {{host}}/Traffic%20Violation
+Content-Type: {{contentType}}
+
+{
+  "Violation": { "code": "V-2", "Date": "2022-03-10", "type": "parking", "speedLimit": 0, "actualSpeed": 0 },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 2 }
+}
+
+### Same model, full DMN result (every decision with its status and any messages)
+POST {{host}}/Traffic%20Violation/dmnresult
+Content-Type: {{contentType}}
+
+{
+  "Violation": { "code": "V-1", "Date": "2022-03-10", "type": "speed", "speedLimit": 45, "actualSpeed": 65 },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 2 }
+}
+
+### OpenAPI document
+GET {{host}}/docs/openapi.json

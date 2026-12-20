@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"  id="Definition" targetNamespace="http://rulesninja.com/rules/demos"
+ typeLanguage="http://www.java.com/javaTypes" expressionLanguage="http://www.mvel.org/2.0"
+ xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:g="http://www.jboss.org/drools/flow/gpd" xmlns:tns="http://www.jboss.org/drools">
+  <process processType="Private" isExecutable="true" id="claims.adjudication.process" name="Claims Adjudication" tns:packageName="claims.adjudication">
+    <extensionElements>
+      <tns:import name="com.rulesninja.rules.demos.model.Claim"/>
+      <tns:import name="com.rulesninja.rules.demos.model.ClaimStatus"/>
+    </extensionElements>
+    <startEvent id="_start" name="Claim Received"/>
+    <businessRuleTask id="_eligibility" name="Check Eligibility" g:ruleFlowGroup="eligibility"/>
+    <exclusiveGateway id="_denied" name="Denied?" gatewayDirection="Diverging" default="_f_settle"/>
+    <businessRuleTask id="_settlement" name="Settle Claim" g:ruleFlowGroup="settlement"/>
+    <endEvent id="_end_denied" name="Claim Denied"/>
+    <endEvent id="_end_settled" name="Claim Settled"/>
+    <sequenceFlow id="_f_start" sourceRef="_start" targetRef="_eligibility"/>
+    <sequenceFlow id="_f_check" sourceRef="_eligibility" targetRef="_denied"/>
+    <sequenceFlow id="_f_denied" sourceRef="_denied" targetRef="_end_denied" tns:priority="1">
+      <conditionExpression xsi:type="tFormalExpression" language="http://www.jboss.org/drools/rule">Claim( status == ClaimStatus.DENIED )</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="_f_settle" sourceRef="_denied" targetRef="_settlement" tns:priority="2"/>
+    <sequenceFlow id="_f_settled" sourceRef="_settlement" targetRef="_end_settled"/>
+  </process>
+  <bpmndi:BPMNDiagram id="diagram_claims.adjudication.process">
+    <bpmndi:BPMNPlane id="plane_claims.adjudication.process" bpmnElement="claims.adjudication.process">
+      <bpmndi:BPMNShape id="shape__start" bpmnElement="_start"><dc:Bounds x="62" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__eligibility" bpmnElement="_eligibility"><dc:Bounds x="215" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__denied" bpmnElement="_denied" isMarkerVisible="true"><dc:Bounds x="435" y="95" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__settlement" bpmnElement="_settlement"><dc:Bounds x="595" y="90" width="110" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__end_denied" bpmnElement="_end_denied"><dc:Bounds x="632" y="212" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape__end_settled" bpmnElement="_end_settled"><dc:Bounds x="822" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge__f_start" bpmnElement="_f_start"><di:waypoint x="98" y="120"/><di:waypoint x="215" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge__f_check" bpmnElement="_f_check"><di:waypoint x="325" y="120"/><di:waypoint x="435" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge__f_denied" bpmnElement="_f_denied"><di:waypoint x="485" y="120"/><di:waypoint x="558" y="120"/><di:waypoint x="558" y="230"/><di:waypoint x="632" y="230"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge__f_settle" bpmnElement="_f_settle"><di:waypoint x="485" y="120"/><di:waypoint x="595" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge__f_settled" bpmnElement="_f_settled"><di:waypoint x="705" y="120"/><di:waypoint x="822" y="120"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

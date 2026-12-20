@@ -1,0 +1,32 @@
+################################################
+# REST endpoint tests: Claims Adjudication (Kogito on Quarkus)
+# Start the service with `mvn quarkus:dev` (dev port 8083)
+################################################
+
+@host = http://localhost:8083
+@contentType = application/json
+
+### Run the stateless ruleflow: eligibility rules, fraud risk and coverage (DMN), then settlement rules
+POST {{host}}/claims_adjudication
+Content-Type: {{contentType}}
+
+{
+  "claim": {
+    "claimId": "C-1", "claimType": "AUTO", "amountClaimed": 5000, "reportingDelayDays": 3, "priorClaims": 0,
+    "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+  }
+}
+
+### High fraud risk goes to manual review
+POST {{host}}/claims_adjudication
+Content-Type: {{contentType}}
+
+{
+  "claim": {
+    "claimId": "C-2", "claimType": "HOME", "amountClaimed": 40000, "reportingDelayDays": 45, "priorClaims": 1,
+    "policy": { "policyNumber": "P-2", "tier": "PREMIUM", "active": true, "policyAgeDays": 900, "coverageLimit": 200000, "deductible": 1000 }
+  }
+}
+
+### OpenAPI document
+GET {{host}}/docs/openapi.json

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.drools.org/xsd/kmodule">
+    <!-- One knowledge base holds the DMN model, the DRL rules and the BPMN ruleflow.  A ruleflow needs a stateful session. -->
+    <kbase name="claims-adjudication" default="true" packages="*">
+        <ksession name="claims-adjudication-session" type="stateful" default="true"/>
+    </kbase>
+</kmodule>

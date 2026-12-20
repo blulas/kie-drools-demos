@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.rulesninja.rules</groupId>
+        <artifactId>rules-demos</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>rules-demos-embedded</artifactId>
+    <packaging>pom</packaging>
+    <name>rules-demos-embedded</name>
+    <description>Embedded engine projects: DRL, DMN and stateless BPMN running inside a plain Java process</description>
+
+    <modules>
+        <module>banking-deposit-rules</module>
+        <module>traffic-violation-decision-model</module>
+        <module>claims-management-rules</module>
+        <module>core-banking-decision-model</module>
+        <module>claims-adjudication</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Bills of materials: they manage every org.drools, org.kie, org.jbpm and org.kie.kogito artifact -->
+            <dependency><groupId>org.drools</groupId><artifactId>drools-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+            <dependency><groupId>org.kie.kogito</groupId><artifactId>kogito-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+            <dependency><groupId>org.kie</groupId><artifactId>kie-dmn-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+            <dependency><groupId>org.junit</groupId><artifactId>junit-bom</artifactId><version>${junit.version}</version><type>pom</type><scope>import</scope></dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- Every embedded project needs the adaptors, the shared fact model, a test framework and a logging binding for tests only.
+         The adaptors bring slf4j-api, and nothing else: a binding belongs to the application, never to a library. -->
+    <dependencies>
+        <dependency><groupId>com.rulesninja.rules</groupId><artifactId>rules-engine-adaptors</artifactId></dependency>
+        <dependency><groupId>com.rulesninja.rules</groupId><artifactId>rules-fact-model</artifactId></dependency>
+        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId><version>2.0.17</version><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <!-- KIE finds a project on the classpath through META-INF/maven/<group>/<artifact>/pom.properties. Without it the
+                 engine parses the project's pom.xml (and its parent) with an embedded Maven, which is slow and fails offline. -->
+            <resource>
+                <directory>${project.basedir}/../build-resources</directory>
+                <targetPath>META-INF/maven/${project.groupId}/${project.artifactId}</targetPath>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+</project>

@@ -1,0 +1,47 @@
+################################################
+# REST endpoint tests: Claims Management (Kogito on Quarkus)
+# Start the service with `mvn quarkus:dev` (dev port 8084)
+################################################
+
+@host = http://localhost:8084
+@contentType = application/json
+
+### An ordinary auto claim: approved at 80% less the deductible
+POST {{host}}/adjudicated-claims
+Content-Type: {{contentType}}
+
+{
+  "claims": [
+    { "claimId": "C-1", "claimType": "AUTO", "amountClaimed": 5000, "reportingDelayDays": 3, "priorClaims": 0,
+      "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 } }
+  ]
+}
+
+### Denied (inactive policy), manual review (three prior claims) and a large claim that needs an adjuster
+POST {{host}}/adjudicated-claims
+Content-Type: {{contentType}}
+
+{
+  "claims": [
+    { "claimId": "C-2", "claimType": "HOME", "amountClaimed": 8000, "reportingDelayDays": 3, "priorClaims": 0,
+      "policy": { "policyNumber": "P-2", "tier": "STANDARD", "active": false, "policyAgeDays": 400, "coverageLimit": 200000, "deductible": 1000 } },
+    { "claimId": "C-3", "claimType": "AUTO", "amountClaimed": 5000, "reportingDelayDays": 3, "priorClaims": 3,
+      "policy": { "policyNumber": "P-3", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 } },
+    { "claimId": "C-4", "claimType": "AUTO", "amountClaimed": 40000, "reportingDelayDays": 3, "priorClaims": 0,
+      "policy": { "policyNumber": "P-4", "tier": "PREMIUM", "active": true, "policyAgeDays": 900, "coverageLimit": 100000, "deductible": 500 } }
+  ]
+}
+
+### Only the first result
+POST {{host}}/adjudicated-claims/first
+Content-Type: {{contentType}}
+
+{
+  "claims": [
+    { "claimId": "C-5", "claimType": "HEALTH", "amountClaimed": 2000, "reportingDelayDays": 3, "priorClaims": 0,
+      "policy": { "policyNumber": "P-5", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 100000, "deductible": 200 } }
+  ]
+}
+
+### OpenAPI document
+GET {{host}}/docs/openapi.json

@@ -1,0 +1,76 @@
+package claims.adjudication;
+
+import com.rulesninja.rules.demos.model.Claim;
+import com.rulesninja.rules.demos.model.ClaimStatus;
+
+// Two ruleflow groups, run in order by the ClaimsAdjudication process.  A claim stays PENDING until a rule decides
+// otherwise, so within a group the highest-salience matching rule wins and later rules no longer match.
+
+// ---- Group "eligibility": can this claim be paid at all? ----
+
+rule "Policy Not Active" ruleflow-group "eligibility" salience 50
+when
+    $c : Claim( status == ClaimStatus.PENDING, policy.active == false )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is not active");
+end
+
+rule "Waiting Period Not Met" ruleflow-group "eligibility" salience 40
+when
+    $c : Claim( status == ClaimStatus.PENDING, policy.policyAgeDays < 30 )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is inside its 30 day waiting period");
+end
+
+rule "Reported Too Late" ruleflow-group "eligibility" salience 30
+when
+    $c : Claim( status == ClaimStatus.PENDING, reportingDelayDays > 90 )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The claim was reported more than 90 days after the incident");
+end
+
+rule "Coverage Not Provided" ruleflow-group "eligibility" salience 20
+when
+    $c : Claim( status == ClaimStatus.PENDING, coveragePercentage <= 0 )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy tier does not cover this type of claim");
+end
+
+// ---- Group "settlement": how much is paid, and does a person need to look at it? ----
+
+rule "High Fraud Risk Goes To Review" ruleflow-group "settlement" salience 40
+when
+    $c : Claim( status == ClaimStatus.PENDING, fraudRisk == "HIGH" )
+then
+    modify($c) { setStatus(ClaimStatus.MANUAL_REVIEW), setAdjusterRequired(true) };
+    $c.addReason("High fraud risk: referred for manual review");
+end
+
+rule "Large Claim Needs An Adjuster" ruleflow-group "settlement" salience 30
+when
+    $c : Claim( status == ClaimStatus.PENDING, amountClaimed > 25000, adjusterRequired == false )
+then
+    modify($c) { setAdjusterRequired(true) };
+    $c.addReason("Claims over 25,000 require an adjuster");
+end
+
+rule "Deductible Not Exceeded" ruleflow-group "settlement" salience 20
+when
+    $c : Claim( status == ClaimStatus.PENDING, amountClaimed * coveragePercentage / 100.0 <= policy.deductible )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The covered amount does not exceed the deductible");
+end
+
+rule "Approve Claim" ruleflow-group "settlement" salience 10
+when
+    $c : Claim( status == ClaimStatus.PENDING )
+then
+    double covered = Math.min($c.getAmountClaimed() * $c.getCoveragePercentage() / 100.0, $c.getPolicy().getCoverageLimit());
+    modify($c) { setStatus(ClaimStatus.APPROVED), setApprovedAmount(covered - $c.getPolicy().getDeductible()) };
+    $c.addReason("Approved at " + $c.getCoveragePercentage() + "% less the deductible, capped at the coverage limit");
+end

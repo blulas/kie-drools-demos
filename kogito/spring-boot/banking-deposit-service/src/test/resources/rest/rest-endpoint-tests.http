@@ -1,0 +1,90 @@
+################################################
+# REST Endpoint Tests: Banking Deposit Service
+# Kogito generates these endpoints from the DepositUnit rule unit and its ProcessedDeposits query.
+################################################
+
+@host = http://localhost:8080
+@contentType = application/json
+
+################################################
+# Health
+################################################
+
+GET {{host}}/actuator/health HTTP/1.1
+
+################################################
+# Process one deposit (all results)
+################################################
+
+POST {{host}}/processed-deposits HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "deposits": [
+    {
+      "id": "d1",
+      "type": "PersonalCheck",
+      "amount": 650,
+      "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 }
+    }
+  ]
+}
+
+################################################
+# Process several deposits in one call
+################################################
+
+POST {{host}}/processed-deposits HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "deposits": [
+    {
+      "id": "d1",
+      "type": "PersonalCheck",
+      "amount": 650,
+      "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 }
+    },
+    {
+      "id": "d2",
+      "type": "WireTransfer",
+      "amount": 1750,
+      "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 }
+    },
+    {
+      "id": "d3",
+      "type": "PayrollCheck",
+      "amount": 1750,
+      "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 }
+    }
+  ]
+}
+
+################################################
+# Process a deposit and return only the first result
+################################################
+
+POST {{host}}/processed-deposits/first HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "deposits": [
+    {
+      "id": "d1",
+      "type": "Cash",
+      "amount": 300,
+      "maxAvailabilityAmount": 500,
+      "customer": { "accountNumber": "ABC123", "lastName": "White", "firstName": "Walter", "age": 61 }
+    }
+  ]
+}
+
+################################################
+# OpenAPI document (Swagger UI is at /swagger-ui.html)
+################################################
+
+GET {{host}}/v3/api-docs HTTP/1.1

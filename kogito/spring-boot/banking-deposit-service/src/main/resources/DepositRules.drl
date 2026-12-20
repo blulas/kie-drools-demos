@@ -1,0 +1,61 @@
+package com.rulesninja.rules.demos.banking.deposit;
+
+unit DepositUnit;
+
+import com.rulesninja.rules.demos.model.Deposit;
+import com.rulesninja.rules.demos.model.DepositType;
+
+// Funds availability rules: how much of a deposit can the customer use now, and how long is the rest on hold?
+
+rule "Small Personal Check Deposit" when
+    $d : /deposits[ type == DepositType.PersonalCheck, amount <= 500 ]
+then
+    modify($d) { setNumberOfDaysOnHold(3), setAmountAvailable(0), setAmountOnHold($d.getAmount()) };
+end
+
+rule "Large Personal Check Deposit" when
+    $d : /deposits[ type == DepositType.PersonalCheck, amount > 500 ]
+then
+    modify($d) { setNumberOfDaysOnHold(5), setAmountAvailable(0), setAmountOnHold($d.getAmount()) };
+end
+
+rule "Cash Deposit" when
+    $d : /deposits[ type == DepositType.Cash ]
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Payroll Check Deposit" when
+    $d : /deposits[ type == DepositType.PayrollCheck ]
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Wire Transfer Deposit" when
+    $d : /deposits[ type == DepositType.WireTransfer ]
+then
+    modify($d) { setNumberOfDaysOnHold(1) };
+end
+
+rule "No Hold Deposit" when
+    $d : /deposits[ type != DepositType.PersonalCheck, type != DepositType.WireTransfer ]
+then
+    modify($d) { setNumberOfDaysOnHold(0) };
+end
+
+rule "Deposit Below Max Availability Amount" when
+    $d : /deposits[ amount <= maxAvailabilityAmount, type != DepositType.PersonalCheck, type != DepositType.Cash, type != DepositType.PayrollCheck ]
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Deposit Over Max Availability Amount" when
+    $d : /deposits[ amount > maxAvailabilityAmount, type != DepositType.PersonalCheck, type != DepositType.Cash, type != DepositType.PayrollCheck ]
+then
+    modify($d) { setAmountAvailable($d.getMaxAvailabilityAmount()), setAmountOnHold($d.getAmount() - $d.getMaxAvailabilityAmount()) };
+end
+
+// A query makes Kogito generate a REST endpoint (POST /processed-deposits) that returns the processed deposits
+query ProcessedDeposits
+    $d : /deposits
+end

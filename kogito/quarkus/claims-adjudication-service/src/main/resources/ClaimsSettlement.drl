@@ -1,0 +1,41 @@
+package com.rulesninja.rules.demos.claims.adjudication;
+
+unit ClaimsSettlementUnit;
+
+import com.rulesninja.rules.demos.model.Claim;
+import com.rulesninja.rules.demos.model.ClaimStatus;
+
+// Highest salience wins while the claim is PENDING; a settled claim no longer matches the later rules.
+
+rule "High Fraud Risk Goes To Review" salience 40
+when
+    $c : /claims[ status == ClaimStatus.PENDING, fraudRisk == "HIGH" ]
+then
+    modify($c) { setStatus(ClaimStatus.MANUAL_REVIEW), setAdjusterRequired(true) };
+    $c.addReason("High fraud risk: referred for manual review");
+end
+
+rule "Large Claim Needs An Adjuster" salience 30
+when
+    $c : /claims[ status == ClaimStatus.PENDING, amountClaimed > 25000, adjusterRequired == false ]
+then
+    modify($c) { setAdjusterRequired(true) };
+    $c.addReason("Claims over 25,000 require an adjuster");
+end
+
+rule "Deductible Not Exceeded" salience 20
+when
+    $c : /claims[ status == ClaimStatus.PENDING, amountClaimed * coveragePercentage / 100.0 <= policy.deductible ]
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The covered amount does not exceed the deductible");
+end
+
+rule "Approve Claim" salience 10
+when
+    $c : /claims[ status == ClaimStatus.PENDING ]
+then
+    double covered = Math.min($c.getAmountClaimed() * $c.getCoveragePercentage() / 100.0, $c.getPolicy().getCoverageLimit());
+    modify($c) { setStatus(ClaimStatus.APPROVED), setApprovedAmount(covered - $c.getPolicy().getDeductible()) };
+    $c.addReason("Approved at " + $c.getCoveragePercentage() + "% less the deductible, capped at the coverage limit");
+end

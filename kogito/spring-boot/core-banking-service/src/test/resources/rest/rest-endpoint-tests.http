@@ -1,0 +1,72 @@
+################################################
+# REST Endpoint Tests: Core Banking Service
+# Kogito generates these endpoints from CoreBanking.dmn. The path is the DMN model name ("Core Banking"),
+# which contains a space, so it is percent-encoded here.
+################################################
+
+@host = http://localhost:8080
+@contentType = application/json
+
+################################################
+# Health
+################################################
+
+GET {{host}}/actuator/health HTTP/1.1
+
+################################################
+# Evaluate the decision model: a gold customer making a small payment
+################################################
+
+POST {{host}}/Core%20Banking HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Account": { "accountType": "CHECKING", "balance": 100 },
+  "Customer": { "creditScore": 750, "yearsWithBank": 10, "monthlyIncome": 6000 },
+  "Transaction": { "transactionType": "PAYMENT", "amount": 100 }
+}
+
+################################################
+# Evaluate the decision model: a silver customer with credit of 620 gets a 500 overdraft
+################################################
+
+POST {{host}}/Core%20Banking HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Account": { "accountType": "CHECKING", "balance": 5000 },
+  "Customer": { "creditScore": 620, "yearsWithBank": 3, "monthlyIncome": 6000 },
+  "Transaction": { "transactionType": "PAYMENT", "amount": 100 }
+}
+
+################################################
+# Evaluate the decision model: a payment above the available funds is declined
+################################################
+
+POST {{host}}/Core%20Banking HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Account": { "accountType": "SAVINGS", "balance": 500 },
+  "Customer": { "creditScore": 600, "yearsWithBank": 1, "monthlyIncome": 6000 },
+  "Transaction": { "transactionType": "PAYMENT", "amount": 800 }
+}
+
+################################################
+# Evaluate and get the full DMN result (decisions, messages, errors)
+################################################
+
+POST {{host}}/Core%20Banking/dmnresult HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Account": { "accountType": "CHECKING", "balance": 100000 },
+  "Customer": { "creditScore": 700, "yearsWithBank": 2, "monthlyIncome": 6000 },
+  "Transaction": { "transactionType": "PAYMENT", "amount": 12000 }
+}
+
+################################################
+# The DMN model itself
+################################################
+
+GET {{host}}/Core%20Banking HTTP/1.1

@@ -1,0 +1,99 @@
+################################################
+# REST Endpoint Tests: Claims Adjudication Service
+# Kogito generates these endpoints from ClaimsAdjudication.bpmn (the process) and ClaimCoverage.dmn (the decision,
+# whose model name "Claim Coverage" contains a space, so it is percent-encoded here).
+# The two rule units run inside the process and have no endpoints of their own.
+################################################
+
+@host = http://localhost:8080
+@contentType = application/json
+
+################################################
+# Health
+################################################
+
+GET {{host}}/actuator/health HTTP/1.1
+
+################################################
+# Run the process: a standard auto claim (approved)
+################################################
+
+POST {{host}}/claims_adjudication HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claim": {
+    "claimId": "C-1",
+    "claimType": "AUTO",
+    "amountClaimed": 5000,
+    "reportingDelayDays": 3,
+    "priorClaims": 0,
+    "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+  }
+}
+
+################################################
+# Run the process: inactive policy (denied, never settled)
+################################################
+
+POST {{host}}/claims_adjudication HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claim": {
+    "claimId": "C-2",
+    "claimType": "AUTO",
+    "amountClaimed": 5000,
+    "reportingDelayDays": 3,
+    "priorClaims": 0,
+    "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": false, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+  }
+}
+
+################################################
+# Run the process: large home claim with a recent prior claim (high fraud risk, manual review)
+################################################
+
+POST {{host}}/claims_adjudication HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "claim": {
+    "claimId": "C-3",
+    "claimType": "HOME",
+    "amountClaimed": 40000,
+    "reportingDelayDays": 45,
+    "priorClaims": 1,
+    "policy": { "policyNumber": "P-2", "tier": "PREMIUM", "active": true, "policyAgeDays": 900, "coverageLimit": 200000, "deductible": 1000 }
+  }
+}
+
+################################################
+# Call the coverage decision on its own
+################################################
+
+POST {{host}}/Claim%20Coverage HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Claim": {
+    "claimId": "C-1",
+    "claimType": "AUTO",
+    "amountClaimed": 5000,
+    "reportingDelayDays": 3,
+    "priorClaims": 0,
+    "policy": { "policyNumber": "P-1", "tier": "STANDARD", "active": true, "policyAgeDays": 400, "coverageLimit": 50000, "deductible": 500 }
+  }
+}
+
+################################################
+# The process input schema
+################################################
+
+GET {{host}}/claims_adjudication/schema HTTP/1.1
+
+################################################
+# OpenAPI document (Swagger UI is at /swagger-ui.html)
+################################################
+
+GET {{host}}/v3/api-docs HTTP/1.1

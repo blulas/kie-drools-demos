@@ -1,0 +1,52 @@
+package rules;
+
+import com.rulesninja.rules.demos.model.Deposit;
+import com.rulesninja.rules.demos.model.DepositType;
+
+rule "Small Personal Check Deposit" when
+    $d: Deposit( type == DepositType.PersonalCheck, amount <= 500 )
+then
+    modify($d) { setNumberOfDaysOnHold(3), setAmountAvailable(0), setAmountOnHold($d.getAmount()) };
+end
+
+rule "Large Personal Check Deposit" when
+    $d: Deposit( type == DepositType.PersonalCheck, amount > 500 )
+then
+    modify($d) { setNumberOfDaysOnHold(5), setAmountAvailable(0), setAmountOnHold($d.getAmount()) };
+end
+
+rule "Cash Deposit" when
+    $d: Deposit( type == DepositType.Cash )
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Payroll Check Deposit" when
+    $d: Deposit( type == DepositType.PayrollCheck )
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Wire Transfer Deposit" when
+    $d: Deposit( type == DepositType.WireTransfer )
+then
+    modify($d) {setNumberOfDaysOnHold(1) };
+end
+
+rule "No Hold Deposit" when
+    $d: Deposit( type != DepositType.PersonalCheck, type != DepositType.WireTransfer )
+then
+    modify($d) { setNumberOfDaysOnHold(0) };
+end
+
+rule "Deposit Below Max Availability Amount" when
+    $d: Deposit( amount <= maxAvailabilityAmount, type != DepositType.PersonalCheck, type != DepositType.Cash, type != DepositType.PayrollCheck )
+then
+    modify($d) { setAmountAvailable($d.getAmount()), setAmountOnHold(0) };
+end
+
+rule "Deposit Over Max Availability Amount" when
+    $d: Deposit( amount > maxAvailabilityAmount, type != DepositType.PersonalCheck, type != DepositType.Cash, type != DepositType.PayrollCheck )
+then
+    modify($d) { setAmountAvailable($d.getMaxAvailabilityAmount()), setAmountOnHold($d.getAmount() - $d.getMaxAvailabilityAmount()) };
+end

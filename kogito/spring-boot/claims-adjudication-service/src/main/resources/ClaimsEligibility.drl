@@ -1,0 +1,40 @@
+package com.rulesninja.rules.demos.claims.adjudication;
+
+unit ClaimsEligibilityUnit;
+
+import com.rulesninja.rules.demos.model.Claim;
+import com.rulesninja.rules.demos.model.ClaimStatus;
+
+// A claim stays PENDING until a rule decides otherwise; the first denial wins.
+
+rule "Policy Not Active" salience 50
+when
+    $c : /claims[ status == ClaimStatus.PENDING, policy.active == false ]
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is not active");
+end
+
+rule "Waiting Period Not Met" salience 40
+when
+    $c : /claims[ status == ClaimStatus.PENDING, policy.policyAgeDays < 30 ]
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is inside its 30 day waiting period");
+end
+
+rule "Reported Too Late" salience 30
+when
+    $c : /claims[ status == ClaimStatus.PENDING, reportingDelayDays > 90 ]
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The claim was reported more than 90 days after the incident");
+end
+
+rule "Coverage Not Provided" salience 20
+when
+    $c : /claims[ status == ClaimStatus.PENDING, coveragePercentage <= 0 ]
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy tier does not cover this type of claim");
+end

@@ -1,0 +1,80 @@
+package rules;
+
+import com.rulesninja.rules.demos.model.Claim;
+import com.rulesninja.rules.demos.model.ClaimStatus;
+import com.rulesninja.rules.demos.model.ClaimType;
+
+// A small claims management ruleset.  Every claim starts PENDING; the highest-salience matching rule decides.
+// Inputs: claimType, amountClaimed, reportingDelayDays, priorClaims and the policy.  Outputs: status, approvedAmount,
+// adjusterRequired, reasons.  Coverage is a flat percentage by claim type here; the claims-adjudication demo moves
+// that decision into DMN.
+
+rule "Policy Not Active" salience 100
+when
+    $c : Claim( status == ClaimStatus.PENDING, policy.active == false )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is not active");
+end
+
+rule "Waiting Period Not Met" salience 90
+when
+    $c : Claim( status == ClaimStatus.PENDING, policy.policyAgeDays < 30 )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The policy is inside its 30 day waiting period");
+end
+
+rule "Reported Too Late" salience 80
+when
+    $c : Claim( status == ClaimStatus.PENDING, reportingDelayDays > 90 )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The claim was reported more than 90 days after the incident");
+end
+
+rule "Repeat Claimant Goes To Review" salience 70
+when
+    $c : Claim( status == ClaimStatus.PENDING, priorClaims >= 3 )
+then
+    modify($c) { setStatus(ClaimStatus.MANUAL_REVIEW), setAdjusterRequired(true) };
+    $c.addReason("Three or more prior claims: referred for manual review");
+end
+
+rule "Large Claim Needs An Adjuster" salience 60
+when
+    $c : Claim( status == ClaimStatus.PENDING, amountClaimed > 25000, adjusterRequired == false )
+then
+    modify($c) { setAdjusterRequired(true) };
+    $c.addReason("Claims over 25,000 require an adjuster");
+end
+
+rule "Flat Coverage By Claim Type" salience 50
+when
+    $c : Claim( status == ClaimStatus.PENDING, coveragePercentage == 0 )
+then
+    double pct = switch ($c.getClaimType()) {
+        case AUTO -> 80;
+        case HOME -> 70;
+        case HEALTH -> 85;
+        case TRAVEL -> 70;
+    };
+    modify($c) { setCoveragePercentage(pct) };
+end
+
+rule "Deductible Not Exceeded" salience 20
+when
+    $c : Claim( status == ClaimStatus.PENDING, coveragePercentage > 0, amountClaimed * coveragePercentage / 100.0 <= policy.deductible )
+then
+    modify($c) { setStatus(ClaimStatus.DENIED) };
+    $c.addReason("The covered amount does not exceed the deductible");
+end
+
+rule "Approve Claim" salience 10
+when
+    $c : Claim( status == ClaimStatus.PENDING, coveragePercentage > 0 )
+then
+    double covered = Math.min($c.getAmountClaimed() * $c.getCoveragePercentage() / 100.0, $c.getPolicy().getCoverageLimit());
+    modify($c) { setStatus(ClaimStatus.APPROVED), setApprovedAmount(covered - $c.getPolicy().getDeductible()) };
+    $c.addReason("Approved at " + $c.getCoveragePercentage() + "% less the deductible, capped at the coverage limit");
+end

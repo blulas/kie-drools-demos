@@ -1,0 +1,40 @@
+################################################
+# REST endpoint tests: Core Banking (Kogito on Quarkus)
+# Start the service with `mvn quarkus:dev` (dev port 8085)
+################################################
+
+@host = http://localhost:8085
+@contentType = application/json
+
+### Gold customer, large withdrawal: tier, fee, overdraft limit, available funds and the transaction decision
+POST {{host}}/Core%20Banking
+Content-Type: {{contentType}}
+
+{
+  "Account": { "accountType": "CHECKING", "balance": 60000 },
+  "Customer": { "creditScore": 800, "yearsWithBank": 12, "monthlyIncome": 4000 },
+  "Transaction": { "transactionType": "WITHDRAWAL", "amount": 12000 }
+}
+
+### Standard customer, withdrawal beyond the available funds: declined
+POST {{host}}/Core%20Banking
+Content-Type: {{contentType}}
+
+{
+  "Account": { "accountType": "CHECKING", "balance": 100 },
+  "Customer": { "creditScore": 500, "yearsWithBank": 1, "monthlyIncome": 4000 },
+  "Transaction": { "transactionType": "WITHDRAWAL", "amount": 500 }
+}
+
+### Same model, full DMN result
+POST {{host}}/Core%20Banking/dmnresult
+Content-Type: {{contentType}}
+
+{
+  "Account": { "accountType": "SAVINGS", "balance": 8000 },
+  "Customer": { "creditScore": 700, "yearsWithBank": 4, "monthlyIncome": 4000 },
+  "Transaction": { "transactionType": "TRANSFER", "amount": 6000 }
+}
+
+### OpenAPI document
+GET {{host}}/docs/openapi.json

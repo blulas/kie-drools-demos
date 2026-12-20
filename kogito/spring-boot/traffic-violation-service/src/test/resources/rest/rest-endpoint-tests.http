@@ -1,0 +1,62 @@
+################################################
+# REST Endpoint Tests: Traffic Violation Service
+# Kogito generates these endpoints from "Traffic Violation.dmn". The path is the DMN model name,
+# which contains a space, so it is percent-encoded here.
+################################################
+
+@host = http://localhost:8080
+@contentType = application/json
+
+################################################
+# Health
+################################################
+
+GET {{host}}/actuator/health HTTP/1.1
+
+################################################
+# Evaluate the decision model: a speeding ticket, driver stays licensed
+################################################
+
+POST {{host}}/Traffic%20Violation HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Violation": { "type": "speed", "speedLimit": 100, "actualSpeed": 120, "Date": "2022-03-10" },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 2 }
+}
+
+################################################
+# Evaluate the decision model: enough points to suspend the driver
+################################################
+
+POST {{host}}/Traffic%20Violation HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Violation": { "type": "speed", "speedLimit": 100, "actualSpeed": 140, "Date": "2022-03-10" },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 15 }
+}
+
+################################################
+# Evaluate and get the full DMN result (decisions, messages, errors)
+################################################
+
+POST {{host}}/Traffic%20Violation/dmnresult HTTP/1.1
+content-type: {{contentType}}
+
+{
+  "Violation": { "type": "parking", "speedLimit": 0, "actualSpeed": 0, "Date": "2022-03-10" },
+  "Driver": { "name": "Walter White", "age": 55, "state": "New Mexico", "city": "Albuquerque", "points": 0 }
+}
+
+################################################
+# The DMN model itself
+################################################
+
+GET {{host}}/Traffic%20Violation HTTP/1.1
+
+################################################
+# OpenAPI document (Swagger UI is at /swagger-ui.html)
+################################################
+
+GET {{host}}/v3/api-docs HTTP/1.1

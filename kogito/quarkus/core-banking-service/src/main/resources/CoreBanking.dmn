@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/" xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/" xmlns:feel="https://www.omg.org/spec/DMN/20230324/FEEL/" id="core-banking" name="Core Banking" namespace="https://rulesninja.com/rules/dmn/core-banking">
+  <itemDefinition id="t-account" name="tAccount"><itemComponent id="t-account-accountType" name="accountType"><typeRef>string</typeRef></itemComponent><itemComponent id="t-account-balance" name="balance"><typeRef>number</typeRef></itemComponent></itemDefinition>
+  <itemDefinition id="t-customer" name="tCustomer"><itemComponent id="t-customer-creditScore" name="creditScore"><typeRef>number</typeRef></itemComponent><itemComponent id="t-customer-yearsWithBank" name="yearsWithBank"><typeRef>number</typeRef></itemComponent><itemComponent id="t-customer-monthlyIncome" name="monthlyIncome"><typeRef>number</typeRef></itemComponent></itemDefinition>
+  <itemDefinition id="t-transaction" name="tTransaction"><itemComponent id="t-transaction-transactionType" name="transactionType"><typeRef>string</typeRef></itemComponent><itemComponent id="t-transaction-amount" name="amount"><typeRef>number</typeRef></itemComponent></itemDefinition>
+  <inputData id="in-account" name="Account"><variable id="in-account-v" name="Account" typeRef="tAccount"/></inputData>
+  <inputData id="in-customer" name="Customer"><variable id="in-customer-v" name="Customer" typeRef="tCustomer"/></inputData>
+  <inputData id="in-transaction" name="Transaction"><variable id="in-transaction-v" name="Transaction" typeRef="tTransaction"/></inputData>
+  <decision id="d-tier" name="Customer Tier"><variable id="d-tier-v" name="Customer Tier" typeRef="string"/><informationRequirement id="d-tier-req-in-account"><requiredInput href="#in-account"/></informationRequirement><informationRequirement id="d-tier-req-in-customer"><requiredInput href="#in-customer"/></informationRequirement><decisionTable id="d-tier-dt" hitPolicy="FIRST"><input id="d-tier-in0" label="Years With Bank"><inputExpression id="d-tier-ie0" typeRef="number"><text>Customer.yearsWithBank</text></inputExpression></input><input id="d-tier-in1" label="Balance"><inputExpression id="d-tier-ie1" typeRef="number"><text>Account.balance</text></inputExpression></input><input id="d-tier-in2" label="Credit Score"><inputExpression id="d-tier-ie2" typeRef="number"><text>Customer.creditScore</text></inputExpression></input><output id="d-tier-out0" label="Customer Tier"/><rule id="d-tier-r0"><inputEntry id="d-tier-r0-i0"><text>-</text></inputEntry><inputEntry id="d-tier-r0-i1"><text>&gt;= 50000</text></inputEntry><inputEntry id="d-tier-r0-i2"><text>-</text></inputEntry><outputEntry id="d-tier-r0-o0"><text>"GOLD"</text></outputEntry></rule><rule id="d-tier-r1"><inputEntry id="d-tier-r1-i0"><text>&gt;= 10</text></inputEntry><inputEntry id="d-tier-r1-i1"><text>-</text></inputEntry><inputEntry id="d-tier-r1-i2"><text>&gt;= 750</text></inputEntry><outputEntry id="d-tier-r1-o0"><text>"GOLD"</text></outputEntry></rule><rule id="d-tier-r2"><inputEntry id="d-tier-r2-i0"><text>&gt;= 3</text></inputEntry><inputEntry id="d-tier-r2-i1"><text>&gt;= 5000</text></inputEntry><inputEntry id="d-tier-r2-i2"><text>&gt;= 600</text></inputEntry><outputEntry id="d-tier-r2-o0"><text>"SILVER"</text></outputEntry></rule><rule id="d-tier-r3"><inputEntry id="d-tier-r3-i0"><text>-</text></inputEntry><inputEntry id="d-tier-r3-i1"><text>-</text></inputEntry><inputEntry id="d-tier-r3-i2"><text>-</text></inputEntry><outputEntry id="d-tier-r3-o0"><text>"STANDARD"</text></outputEntry></rule></decisionTable></decision>
+  <decision id="d-fee" name="Monthly Fee"><variable id="d-fee-v" name="Monthly Fee" typeRef="number"/><informationRequirement id="d-fee-req-in-account"><requiredInput href="#in-account"/></informationRequirement><informationRequirement id="d-fee-req-d-tier"><requiredDecision href="#d-tier"/></informationRequirement><decisionTable id="d-fee-dt" hitPolicy="UNIQUE"><input id="d-fee-in0" label="Account Type"><inputExpression id="d-fee-ie0" typeRef="string"><text>Account.accountType</text></inputExpression></input><input id="d-fee-in1" label="Customer Tier"><inputExpression id="d-fee-ie1" typeRef="string"><text>Customer Tier</text></inputExpression></input><output id="d-fee-out0" label="Monthly Fee"/><rule id="d-fee-r0"><inputEntry id="d-fee-r0-i0"><text>"CHECKING"</text></inputEntry><inputEntry id="d-fee-r0-i1"><text>"GOLD"</text></inputEntry><outputEntry id="d-fee-r0-o0"><text>0</text></outputEntry></rule><rule id="d-fee-r1"><inputEntry id="d-fee-r1-i0"><text>"CHECKING"</text></inputEntry><inputEntry id="d-fee-r1-i1"><text>"SILVER"</text></inputEntry><outputEntry id="d-fee-r1-o0"><text>5</text></outputEntry></rule><rule id="d-fee-r2"><inputEntry id="d-fee-r2-i0"><text>"CHECKING"</text></inputEntry><inputEntry id="d-fee-r2-i1"><text>"STANDARD"</text></inputEntry><outputEntry id="d-fee-r2-o0"><text>12</text></outputEntry></rule><rule id="d-fee-r3"><inputEntry id="d-fee-r3-i0"><text>"SAVINGS"</text></inputEntry><inputEntry id="d-fee-r3-i1"><text>"GOLD"</text></inputEntry><outputEntry id="d-fee-r3-o0"><text>0</text></outputEntry></rule><rule id="d-fee-r4"><inputEntry id="d-fee-r4-i0"><text>"SAVINGS"</text></inputEntry><inputEntry id="d-fee-r4-i1"><text>"SILVER"</text></inputEntry><outputEntry id="d-fee-r4-o0"><text>0</text></outputEntry></rule><rule id="d-fee-r5"><inputEntry id="d-fee-r5-i0"><text>"SAVINGS"</text></inputEntry><inputEntry id="d-fee-r5-i1"><text>"STANDARD"</text></inputEntry><outputEntry id="d-fee-r5-o0"><text>3</text></outputEntry></rule><rule id="d-fee-r6"><inputEntry id="d-fee-r6-i0"><text>"MONEY_MARKET"</text></inputEntry><inputEntry id="d-fee-r6-i1"><text>"GOLD"</text></inputEntry><outputEntry id="d-fee-r6-o0"><text>0</text></outputEntry></rule><rule id="d-fee-r7"><inputEntry id="d-fee-r7-i0"><text>"MONEY_MARKET"</text></inputEntry><inputEntry id="d-fee-r7-i1"><text>"SILVER"</text></inputEntry><outputEntry id="d-fee-r7-o0"><text>10</text></outputEntry></rule><rule id="d-fee-r8"><inputEntry id="d-fee-r8-i0"><text>"MONEY_MARKET"</text></inputEntry><inputEntry id="d-fee-r8-i1"><text>"STANDARD"</text></inputEntry><outputEntry id="d-fee-r8-o0"><text>20</text></outputEntry></rule></decisionTable></decision>
+  <decision id="d-overdraft" name="Overdraft Limit"><variable id="d-overdraft-v" name="Overdraft Limit" typeRef="number"/><informationRequirement id="d-overdraft-req-in-account"><requiredInput href="#in-account"/></informationRequirement><informationRequirement id="d-overdraft-req-in-customer"><requiredInput href="#in-customer"/></informationRequirement><informationRequirement id="d-overdraft-req-d-tier"><requiredDecision href="#d-tier"/></informationRequirement><decisionTable id="d-overdraft-dt" hitPolicy="FIRST"><input id="d-overdraft-in0" label="Account Type"><inputExpression id="d-overdraft-ie0" typeRef="string"><text>Account.accountType</text></inputExpression></input><input id="d-overdraft-in1" label="Customer Tier"><inputExpression id="d-overdraft-ie1" typeRef="string"><text>Customer Tier</text></inputExpression></input><input id="d-overdraft-in2" label="Credit Score"><inputExpression id="d-overdraft-ie2" typeRef="number"><text>Customer.creditScore</text></inputExpression></input><output id="d-overdraft-out0" label="Overdraft Limit"/><rule id="d-overdraft-r0"><inputEntry id="d-overdraft-r0-i0"><text>not("CHECKING")</text></inputEntry><inputEntry id="d-overdraft-r0-i1"><text>-</text></inputEntry><inputEntry id="d-overdraft-r0-i2"><text>-</text></inputEntry><outputEntry id="d-overdraft-r0-o0"><text>0</text></outputEntry></rule><rule id="d-overdraft-r1"><inputEntry id="d-overdraft-r1-i0"><text>-</text></inputEntry><inputEntry id="d-overdraft-r1-i1"><text>"GOLD"</text></inputEntry><inputEntry id="d-overdraft-r1-i2"><text>&gt;= 700</text></inputEntry><outputEntry id="d-overdraft-r1-o0"><text>5000</text></outputEntry></rule><rule id="d-overdraft-r2"><inputEntry id="d-overdraft-r2-i0"><text>-</text></inputEntry><inputEntry id="d-overdraft-r2-i1"><text>"GOLD"</text></inputEntry><inputEntry id="d-overdraft-r2-i2"><text>-</text></inputEntry><outputEntry id="d-overdraft-r2-o0"><text>2000</text></outputEntry></rule><rule id="d-overdraft-r3"><inputEntry id="d-overdraft-r3-i0"><text>-</text></inputEntry><inputEntry id="d-overdraft-r3-i1"><text>"SILVER"</text></inputEntry><inputEntry id="d-overdraft-r3-i2"><text>&gt;= 650</text></inputEntry><outputEntry id="d-overdraft-r3-o0"><text>1000</text></outputEntry></rule><rule id="d-overdraft-r4"><inputEntry id="d-overdraft-r4-i0"><text>-</text></inputEntry><inputEntry id="d-overdraft-r4-i1"><text>"SILVER"</text></inputEntry><inputEntry id="d-overdraft-r4-i2"><text>-</text></inputEntry><outputEntry id="d-overdraft-r4-o0"><text>500</text></outputEntry></rule><rule id="d-overdraft-r5"><inputEntry id="d-overdraft-r5-i0"><text>-</text></inputEntry><inputEntry id="d-overdraft-r5-i1"><text>-</text></inputEntry><inputEntry id="d-overdraft-r5-i2"><text>-</text></inputEntry><outputEntry id="d-overdraft-r5-o0"><text>0</text></outputEntry></rule></decisionTable></decision>
+  <decision id="d-available" name="Available Funds"><variable id="d-available-v" name="Available Funds" typeRef="number"/><informationRequirement id="d-available-req-in-account"><requiredInput href="#in-account"/></informationRequirement><informationRequirement id="d-available-req-d-overdraft"><requiredDecision href="#d-overdraft"/></informationRequirement><literalExpression id="d-available-le"><text>Account.balance + Overdraft Limit</text></literalExpression></decision>
+  <decision id="d-txn" name="Transaction Decision"><variable id="d-txn-v" name="Transaction Decision" typeRef="string"/><informationRequirement id="d-txn-req-in-transaction"><requiredInput href="#in-transaction"/></informationRequirement><informationRequirement id="d-txn-req-d-available"><requiredDecision href="#d-available"/></informationRequirement><informationRequirement id="d-txn-req-d-tier"><requiredDecision href="#d-tier"/></informationRequirement><decisionTable id="d-txn-dt" hitPolicy="FIRST"><input id="d-txn-in0" label="Amount Over Available Funds"><inputExpression id="d-txn-ie0" typeRef="number"><text>Transaction.amount - Available Funds</text></inputExpression></input><input id="d-txn-in1" label="Amount"><inputExpression id="d-txn-ie1" typeRef="number"><text>Transaction.amount</text></inputExpression></input><input id="d-txn-in2" label="Transaction Type"><inputExpression id="d-txn-ie2" typeRef="string"><text>Transaction.transactionType</text></inputExpression></input><input id="d-txn-in3" label="Customer Tier"><inputExpression id="d-txn-ie3" typeRef="string"><text>Customer Tier</text></inputExpression></input><output id="d-txn-out0" label="Transaction Decision"/><rule id="d-txn-r0"><inputEntry id="d-txn-r0-i0"><text>&gt; 0</text></inputEntry><inputEntry id="d-txn-r0-i1"><text>-</text></inputEntry><inputEntry id="d-txn-r0-i2"><text>-</text></inputEntry><inputEntry id="d-txn-r0-i3"><text>-</text></inputEntry><outputEntry id="d-txn-r0-o0"><text>"DECLINE"</text></outputEntry></rule><rule id="d-txn-r1"><inputEntry id="d-txn-r1-i0"><text>-</text></inputEntry><inputEntry id="d-txn-r1-i1"><text>&gt;= 10000</text></inputEntry><inputEntry id="d-txn-r1-i2"><text>-</text></inputEntry><inputEntry id="d-txn-r1-i3"><text>-</text></inputEntry><outputEntry id="d-txn-r1-o0"><text>"REVIEW"</text></outputEntry></rule><rule id="d-txn-r2"><inputEntry id="d-txn-r2-i0"><text>-</text></inputEntry><inputEntry id="d-txn-r2-i1"><text>&gt; 5000</text></inputEntry><inputEntry id="d-txn-r2-i2"><text>"TRANSFER"</text></inputEntry><inputEntry id="d-txn-r2-i3"><text>"STANDARD"</text></inputEntry><outputEntry id="d-txn-r2-o0"><text>"REVIEW"</text></outputEntry></rule><rule id="d-txn-r3"><inputEntry id="d-txn-r3-i0"><text>-</text></inputEntry><inputEntry id="d-txn-r3-i1"><text>-</text></inputEntry><inputEntry id="d-txn-r3-i2"><text>-</text></inputEntry><inputEntry id="d-txn-r3-i3"><text>-</text></inputEntry><outputEntry id="d-txn-r3-o0"><text>"APPROVE"</text></outputEntry></rule></decisionTable></decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="dmndiagram-1" name="Default DRD">
+      <dmndi:DMNShape id="dmnshape-in-account" dmnElementRef="in-account" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="40" y="40" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-in-customer" dmnElementRef="in-customer" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="260" y="40" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-in-transaction" dmnElementRef="in-transaction" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="480" y="40" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-d-tier" dmnElementRef="d-tier" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="260" y="210" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-d-fee" dmnElementRef="d-fee" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="150" y="380" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-d-overdraft" dmnElementRef="d-overdraft" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="370" y="380" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-d-available" dmnElementRef="d-available" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="260" y="550" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="dmnshape-d-txn" dmnElementRef="d-txn" isCollapsed="false">
+        <dmndi:DMNStyle><dmndi:FillColor red="255" green="255" blue="255"/><dmndi:StrokeColor red="0" green="0" blue="0"/><dmndi:FontColor red="0" green="0" blue="0"/></dmndi:DMNStyle>
+        <dc:Bounds x="260" y="720" width="160" height="80"/>
+        <dmndi:DMNLabel/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="dmnedge-in-account-d-tier" dmnElementRef="d-tier-req-in-account">
+        <di:waypoint x="120" y="120"/>
+        <di:waypoint x="340" y="210"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-customer-d-tier" dmnElementRef="d-tier-req-in-customer">
+        <di:waypoint x="340" y="120"/>
+        <di:waypoint x="340" y="210"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-account-d-fee" dmnElementRef="d-fee-req-in-account">
+        <di:waypoint x="120" y="120"/>
+        <di:waypoint x="230" y="380"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-d-tier-d-fee" dmnElementRef="d-fee-req-d-tier">
+        <di:waypoint x="340" y="290"/>
+        <di:waypoint x="230" y="380"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-account-d-overdraft" dmnElementRef="d-overdraft-req-in-account">
+        <di:waypoint x="120" y="120"/>
+        <di:waypoint x="450" y="380"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-customer-d-overdraft" dmnElementRef="d-overdraft-req-in-customer">
+        <di:waypoint x="340" y="120"/>
+        <di:waypoint x="450" y="380"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-d-tier-d-overdraft" dmnElementRef="d-overdraft-req-d-tier">
+        <di:waypoint x="340" y="290"/>
+        <di:waypoint x="450" y="380"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-account-d-available" dmnElementRef="d-available-req-in-account">
+        <di:waypoint x="120" y="120"/>
+        <di:waypoint x="340" y="550"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-d-overdraft-d-available" dmnElementRef="d-available-req-d-overdraft">
+        <di:waypoint x="450" y="460"/>
+        <di:waypoint x="340" y="550"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-in-transaction-d-txn" dmnElementRef="d-txn-req-in-transaction">
+        <di:waypoint x="560" y="120"/>
+        <di:waypoint x="340" y="720"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-d-available-d-txn" dmnElementRef="d-txn-req-d-available">
+        <di:waypoint x="340" y="630"/>
+        <di:waypoint x="340" y="720"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="dmnedge-d-tier-d-txn" dmnElementRef="d-txn-req-d-tier">
+        <di:waypoint x="340" y="290"/>
+        <di:waypoint x="340" y="720"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

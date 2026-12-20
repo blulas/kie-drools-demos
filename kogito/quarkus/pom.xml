@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.rulesninja.rules</groupId>
+        <artifactId>rules-demos-kogito</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>rules-demos-kogito-quarkus</artifactId>
+    <packaging>pom</packaging>
+    <name>rules-demos-kogito-quarkus</name>
+    <description>Kogito on Quarkus</description>
+
+    <properties>
+        <!-- Must match the Quarkus version managed by kogito-quarkus-bom for ${kie.version} -->
+        <quarkus.version>3.27.2</quarkus.version>
+    </properties>
+
+    <modules>
+        <module>banking-deposit-service</module>
+        <module>traffic-violation-service</module>
+        <module>claims-management-service</module>
+        <module>core-banking-service</module>
+        <module>claims-adjudication-service</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- The Kogito Quarkus BOM also imports the matching Quarkus BOM, so Quarkus and Kogito versions cannot drift -->
+            <dependency><groupId>org.kie.kogito</groupId><artifactId>kogito-quarkus-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+            <dependency><groupId>org.drools</groupId><artifactId>drools-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-maven-plugin</artifactId>
+                    <version>${quarkus.version}</version>
+                    <extensions>true</extensions>
+                    <executions>
+                        <execution>
+                            <goals><goal>build</goal><goal>generate-code</goal><goal>generate-code-tests</goal></goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

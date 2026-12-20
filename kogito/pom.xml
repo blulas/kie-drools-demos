@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.rulesninja.rules</groupId>
+        <artifactId>rules-demos</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>rules-demos-kogito</artifactId>
+    <packaging>pom</packaging>
+    <name>rules-demos-kogito</name>
+    <description>Kogito projects: DRL rule units, DMN and stateless BPMN exposed as generated REST services</description>
+    <modules>
+        <module>quarkus</module>
+        <module>spring-boot</module>
+    </modules>
+</project>

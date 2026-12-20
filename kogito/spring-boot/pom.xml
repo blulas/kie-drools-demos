@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.rulesninja.rules</groupId>
+        <artifactId>rules-demos-kogito</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>rules-demos-kogito-spring-boot</artifactId>
+    <packaging>pom</packaging>
+    <name>rules-demos-kogito-spring-boot</name>
+    <description>Kogito on Spring Boot</description>
+
+    <properties>
+        <!-- Must match the Spring Boot version managed by kogito-spring-boot-bom for ${kie.version} (3.5.10) -->
+        <spring.boot.version>3.5.10</spring.boot.version>
+        <!-- Same for the log4j bridge Spring Boot manages (spring-boot-dependencies 3.5.10) -->
+        <log4j2.version>2.24.3</log4j2.version>
+        <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+    </properties>
+
+    <modules>
+        <module>banking-deposit-service</module>
+        <module>traffic-violation-service</module>
+        <module>claims-management-service</module>
+        <module>core-banking-service</module>
+        <module>claims-adjudication-service</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- The Kogito Spring Boot BOM also imports spring-boot-dependencies -->
+            <dependency><groupId>org.kie.kogito</groupId><artifactId>kogito-spring-boot-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+            <dependency><groupId>org.drools</groupId><artifactId>drools-bom</artifactId><version>${kie.version}</version><type>pom</type><scope>import</scope></dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!--
+              Logging cascade guard. Spring Boot logs through SLF4J with logback (spring-boot-starter-logging). KIE, Drools and Kogito
+              only depend on slf4j-api (and jboss-logging, which auto-detects SLF4J), so exactly one binding must reach the classpath.
+              Any of these arriving transitively would give "multiple SLF4J providers" warnings or split the log output, so the build
+              fails instead. If one ever shows up, exclude it where it enters the tree (and comment why) rather than relaxing the rule.
+            -->
+            <plugin>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven.enforcer.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>single-logging-binding</id>
+                        <goals><goal>enforce</goal></goals>
+                        <configuration>
+                            <rules>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>org.slf4j:slf4j-simple</exclude>
+                                        <exclude>org.slf4j:slf4j-nop</exclude>
+                                        <exclude>org.slf4j:slf4j-jdk14</exclude>
+                                        <exclude>org.slf4j:slf4j-reload4j</exclude>
+                                        <exclude>org.slf4j:slf4j-log4j12</exclude>
+                                        <exclude>org.apache.logging.log4j:log4j-slf4j-impl</exclude>
+                                        <exclude>org.apache.logging.log4j:log4j-slf4j2-impl</exclude>
+                                        <exclude>org.apache.logging.log4j:log4j-core</exclude>
+                                        <exclude>org.jboss.logmanager:*</exclude>
+                                        <exclude>org.jboss.slf4j:slf4j-jboss-logmanager</exclude>
+                                        <exclude>commons-logging:commons-logging</exclude>
+                                    </excludes>
+                                    <message>A second logging implementation or binding is on the classpath. Spring Boot uses logback only.</message>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <!-- Generates the REST controllers, models and unit/process/decision glue from the DRL, DMN and BPMN assets -->
+                <plugin>
+                    <groupId>org.kie.kogito</groupId>
+                    <artifactId>kogito-maven-plugin</artifactId>
+                    <version>${kie.version}</version>
+                    <executions>
+                        <execution>
+                            <phase>compile</phase>
+                            <goals><goal>generateModel</goal></goals>
+                        </execution>
+                    </executions>
+                    <dependencies>
+                        <!-- The plugin brings log4j-api but no provider, which prints "Log4j API could not find a logging provider"
+                             on every build. The same bridge Spring Boot uses at runtime routes it to Maven's own logging. -->
+                        <dependency><groupId>org.apache.logging.log4j</groupId><artifactId>log4j-to-slf4j</artifactId><version>${log4j2.version}</version></dependency>
+                    </dependencies>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring.boot.version}</version>
+                    <executions>
+                        <execution>
+                            <goals><goal>repackage</goal></goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
