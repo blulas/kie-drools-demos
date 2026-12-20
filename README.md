@@ -1,4 +1,4 @@
-# <img src="docs/images/rules-ninja.svg" alt="Rules Ninja" height="56" align="absmiddle">&nbsp;Rules Ninja KIE Demos
+# <img src="docs/images/rules-ninja.svg" alt="Rules Ninja" height="56" align="absmiddle">&nbsp;Rules Ninja Drools Demos
 
 <p align="center">
   <a href="https://kie.apache.org/"><img src="docs/images/kie.png" alt="KIE" height="44"></a>&nbsp;&nbsp;
@@ -15,7 +15,7 @@
 | **Type** | Multi-module demonstration repository |
 | **Runtimes** | Embedded (plain Java), Kogito on Quarkus, Kogito on Spring Boot |
 | **Apache KIE** | 10.2.0 (Drools, DMN, Kogito) |
-| **Version** | <!-- version -->0.1.0<!-- /version --> |
+| **Version** | <!-- version -->0.1.1<!-- /version --> |
 | **Base package** | `com.rulesninja.rules.demos` |
 
 ---

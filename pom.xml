@@ -5,7 +5,7 @@
 
     <groupId>com.rulesninja.rules</groupId>
     <artifactId>rules-demos</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <packaging>pom</packaging>
     <name>rules-demos</name>
     <description>Rules Ninja: Apache KIE (Drools and Kogito) demonstration projects</description>
@@ -28,7 +28,7 @@
 
         <!-- Rules Ninja artifacts, versioned with this repository (see VERSION) -->
         <rules.demos.version>${project.version}</rules.demos.version>
-        <rules.engine.adaptors.version>0.1.0</rules.engine.adaptors.version>
+        <rules.engine.adaptors.version>0.1.1</rules.engine.adaptors.version>
 
         <junit.version>5.12.2</junit.version>
         <maven.compiler.plugin.version>3.14.0</maven.compiler.plugin.version>
@@ -46,7 +46,7 @@
             <dependency>
                 <groupId>com.rulesninja.rules</groupId>
                 <artifactId>rules-engine-adaptors</artifactId>
-                <version>0.1.0</version>
+                <version>0.1.1</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

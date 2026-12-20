@@ -5,7 +5,7 @@
     <parent>
         <groupId>com.rulesninja.rules</groupId>
         <artifactId>rules-demos-embedded</artifactId>
-        <version>0.1.0</version>
+        <version>0.1.1</version>
     </parent>
     <artifactId>traffic-violation-decision-model</artifactId>
     <name>traffic-violation-decision-model</name>
